@@ -1,0 +1,3112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guerreiro dos Hábitos</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f2e8;
+      --muted: #b7b2a5;
+      --panel: #16181d;
+      --panel-2: #20242b;
+      --line: #3a3f47;
+      --red: #d94f45;
+      --gold: #f2b84b;
+      --green: #6bc47e;
+      --cyan: #58c7d7;
+      --violet: #8f7ff0;
+      --dark: #0c0f14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(174, 111, 56, 0.18), transparent 30rem),
+        radial-gradient(circle at 82% 12%, rgba(143, 127, 240, 0.08), transparent 24rem),
+        linear-gradient(135deg, #100b08 0%, #1b1510 48%, #120e0b 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: min(1320px, 100%);
+      min-height: calc(100vh - 32px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 306px;
+      gap: 12px;
+    }
+
+    .stage {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .topbar,
+    .side,
+    .mobile-pad {
+      border: 1px solid var(--line);
+      background: rgba(22, 24, 29, 0.88);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar {
+      min-height: 72px;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 2px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2vw, 1.75rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .stats {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      min-width: 86px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      background: #11141a;
+      padding: 4px 8px;
+    }
+
+    .stat b {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1.2;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      border-color: #6e7685;
+      background: #2a3039;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+    }
+
+    .game-shell {
+      position: relative;
+      min-height: 440px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #080b10;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 440px;
+      display: block;
+      image-rendering: pixelated;
+      background: #0d1117;
+      outline: none;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      max-width: min(560px, calc(100% - 28px));
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(244, 242, 232, 0.25);
+      background: rgba(10, 12, 16, 0.82);
+      color: var(--ink);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+      font-weight: 700;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .side {
+      border-radius: 8px;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+
+    .side-head {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .side h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #0e1115;
+      border: 1px solid #333942;
+    }
+
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+    }
+
+    .habit-list {
+      min-height: 0;
+      overflow: auto;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .shop-section {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    #habitItems,
+    #shopList {
+      display: grid;
+      gap: 8px;
+    }
+
+    .habit-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px 42px;
+      gap: 6px;
+    }
+
+    .habit-form input {
+      min-width: 0;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #0e1115;
+      color: var(--ink);
+      font: inherit;
+      padding: 0 10px;
+    }
+
+    .shop-title {
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 900;
+      padding: 0 2px;
+    }
+
+    .habit,
+    .shop-item {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      gap: 9px;
+      align-items: center;
+      text-align: left;
+      background: #11151b;
+    }
+
+    .habit-delete {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .habit.done,
+    .shop-item.owned {
+      border-color: rgba(107, 196, 126, 0.74);
+      background: rgba(34, 60, 44, 0.82);
+    }
+
+    .shop-item.locked {
+      opacity: 0.72;
+    }
+
+    .habit-icon,
+    .shop-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #11151b;
+      background: var(--gold);
+      font-weight: 900;
+    }
+
+    .habit strong,
+    .habit small,
+    .shop-item strong,
+    .shop-item small {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .habit strong,
+    .shop-item strong {
+      font-size: 0.9rem;
+      line-height: 1.15;
+    }
+
+    .habit small,
+    .shop-item small {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .habit em,
+    .shop-item em {
+      font-style: normal;
+      color: var(--gold);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .side-foot {
+      border-top: 1px solid var(--line);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .side-foot button {
+      min-height: 40px;
+      font-weight: 800;
+    }
+
+    .mobile-pad {
+      display: none;
+      border-radius: 8px;
+      padding: 10px;
+      gap: 10px;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    .dpad {
+      width: 130px;
+      height: 141px;
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 5px;
+    }
+
+    .dpad button:nth-child(1) {
+      grid-column: 2;
+    }
+
+    .dpad button:nth-child(2) {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .dpad button:nth-child(3) {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .dpad button:nth-child(4) {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .combat {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 8px;
+    }
+
+    .combat button {
+      width: 52px;
+      height: 52px;
+      font-weight: 900;
+    }
+
+    .combat button:nth-child(2) {
+      background: #332126;
+      border-color: #673942;
+    }
+
+    .combat button:nth-child(3) {
+      background: #1e2c34;
+      border-color: #3d6978;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        padding: 10px;
+      }
+
+      .app {
+        min-height: calc(100vh - 20px);
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+
+      .stats {
+        grid-column: 1 / -1;
+        order: 3;
+        justify-content: flex-start;
+      }
+
+      .subtitle {
+        white-space: normal;
+      }
+
+      .side {
+        min-height: 280px;
+        max-height: 360px;
+      }
+
+      .mobile-pad {
+        display: grid;
+      }
+
+      .game-shell,
+      canvas {
+        min-height: 390px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 6px;
+      }
+
+      .app {
+        min-height: calc(100vh - 12px);
+      }
+
+      .topbar {
+        min-height: 64px;
+        padding: 10px;
+      }
+
+      .stat {
+        min-width: 76px;
+      }
+
+      .actions {
+        align-self: start;
+      }
+
+      .game-shell,
+      canvas {
+        min-height: 330px;
+      }
+
+      .mobile-pad {
+        grid-template-columns: 1fr;
+      }
+
+      .combat {
+        justify-content: end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="stage" aria-label="Jogo">
+      <header class="topbar">
+        <div class="brand">
+          <h1>Guerreiro dos Hábitos</h1>
+          <p class="subtitle">Castelo vivo, treino diário, portões por mérito.</p>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div class="stat"><b id="lifeText">10</b><span>vidas</span></div>
+          <div class="stat"><b id="scoreText">0</b><span>pontos</span></div>
+          <div class="stat"><b id="roomText">1-1</b><span>sala</span></div>
+          <div class="stat"><b id="orbText">0</b><span>runas</span></div>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" id="soundBtn" title="Som" aria-label="Som">♪</button>
+          <button class="icon-btn" id="homeBtn" title="Primeira sala" aria-label="Primeira sala">⌂</button>
+          <button class="icon-btn" id="resetBtn" title="Recomeçar" aria-label="Recomeçar">↻</button>
+        </div>
+      </header>
+
+      <div class="game-shell">
+        <canvas id="game" width="960" height="540" tabindex="0" aria-label="Guerreiro dos Hábitos"></canvas>
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <nav class="mobile-pad" aria-label="Controles de toque">
+        <div class="dpad">
+          <button data-hold="up" aria-label="Pular">▲</button>
+          <button data-hold="left" aria-label="Esquerda">◀</button>
+          <button data-hold="right" aria-label="Direita">▶</button>
+          <button data-hold="down" aria-label="Baixo">▼</button>
+        </div>
+        <div class="combat">
+          <button data-tap="jump" aria-label="Pular">Z</button>
+          <button data-tap="attack" aria-label="Ataque">X</button>
+          <button data-tap="heavy" aria-label="Ataque dois">C</button>
+        </div>
+      </nav>
+    </section>
+
+    <aside class="side" aria-label="Hábitos">
+      <div class="side-head">
+        <h2>Hábitos</h2>
+        <div class="meter" aria-label="Progresso"><i id="habitMeter"></i></div>
+      </div>
+      <div class="habit-list" id="habitList">
+        <div class="habit-form">
+          <input id="habitNameInput" maxlength="28" placeholder="Novo hábito" aria-label="Nome do hábito">
+          <input id="habitPointsInput" type="number" min="1" max="99" value="5" aria-label="Pontos do hábito">
+          <button id="addHabitBtn" class="icon-btn" title="Criar hábito" aria-label="Criar hábito">+</button>
+        </div>
+        <div id="habitItems"></div>
+        <div class="shop-section">
+          <div class="shop-title">Loja</div>
+          <div id="shopList"></div>
+        </div>
+      </div>
+      <div class="side-foot">
+        <button id="newDayBtn">Novo dia</button>
+        <button id="focusBtn">Foco</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const lifeText = document.getElementById("lifeText");
+      const scoreText = document.getElementById("scoreText");
+      const roomText = document.getElementById("roomText");
+      const orbText = document.getElementById("orbText");
+      const habitItems = document.getElementById("habitItems");
+      const shopList = document.getElementById("shopList");
+      const habitNameInput = document.getElementById("habitNameInput");
+      const habitPointsInput = document.getElementById("habitPointsInput");
+      const addHabitBtn = document.getElementById("addHabitBtn");
+      const habitMeter = document.getElementById("habitMeter");
+      const toast = document.getElementById("toast");
+      const soundBtn = document.getElementById("soundBtn");
+      const homeBtn = document.getElementById("homeBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const newDayBtn = document.getElementById("newDayBtn");
+      const focusBtn = document.getElementById("focusBtn");
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const TILE = 32;
+      const GRAVITY = 0.5;
+      const FRICTION = 0.82;
+      const MAX_FALL = 10.5;
+      const STORAGE_KEY = "guerreiro-dos-habitos-state";
+
+      const keys = new Set();
+      const input = {
+        jump: false,
+        jumpPressed: false,
+        attackPressed: false,
+        heavyPressed: false,
+      };
+
+      const baseHabits = [
+        { id: "agua", name: "Beber água", detail: "Energia limpa", points: 4, icon: "A" },
+        { id: "treino", name: "Treinar corpo", detail: "Força de lâmina", points: 6, icon: "T" },
+        { id: "leitura", name: "Ler um pouco", detail: "Mapa mental", points: 5, icon: "L" },
+        { id: "arrumar", name: "Arrumar espaço", detail: "Armadura leve", points: 4, icon: "E" },
+        { id: "foco", name: "Fazer tarefa foco", detail: "Chave do portão", points: 8, icon: "F" },
+        { id: "sono", name: "Preparar sono", detail: "Recupera coragem", points: 5, icon: "S" },
+      ];
+
+      const shopItems = [
+        { id: "sword", name: "Espada afiada", detail: "Ataques causam +1 dano", cost: 750, icon: "E" },
+        { id: "armor", name: "Armadura de pedra", detail: "Dano recebido -1", cost: 1250, icon: "A" },
+        { id: "helm", name: "Elmo guardião", detail: "Vida máxima sobe para 12", cost: 1750, icon: "H" },
+        { id: "dragon", name: "Ração dracônica", detail: "Pet atira mais rápido", cost: 2250, icon: "D" },
+        { id: "boots", name: "Botas de líquen", detail: "Movimento fica mais veloz", cost: 2750, icon: "B" },
+        { id: "heart", name: "Coração rúnico", detail: "Vida máxima sobe para 15", cost: 3500, icon: "C" },
+        { id: "amulet", name: "Amuleto da lâmina", detail: "Ataques causam +1 dano extra", cost: 4250, icon: "M" },
+        { id: "shield", name: "Escudo fóssil", detail: "Reduz mais 1 de dano", cost: 5000, icon: "S" },
+        { id: "flame", name: "Chama do dragão", detail: "Pet causa +1 dano", cost: 6000, icon: "F" },
+        { id: "pogo", name: "Mola ancestral", detail: "Pogo quica mais alto", cost: 7000, icon: "P" },
+        { id: "gauntlet", name: "Manopla pesada", detail: "Ataque C causa +2 dano", cost: 8500, icon: "G" },
+        { id: "focusCharm", name: "Charme de foco", detail: "Ataque C recarrega mais rápido", cost: 9500, icon: "O" },
+        { id: "magnet", name: "Ímã de runas", detail: "Puxa runas próximas", cost: 10500, icon: "I" },
+        { id: "vampire", name: "Selo vital", detail: "A cada 5 inimigos, cura 1 vida", cost: 12000, icon: "V" },
+        { id: "crown", name: "Coroa profunda", detail: "Vida máxima sobe para 18", cost: 14000, icon: "R" },
+        { id: "dragon2", name: "Asa veloz", detail: "Pet atira ainda mais rápido", cost: 16000, icon: "W" },
+        { id: "flame2", name: "Fogo azul", detail: "Pet causa +1 dano extra", cost: 19000, icon: "Z" },
+      ];
+
+      let state = loadState();
+      let lastTime = 0;
+      let messageTimer = 0;
+      let audioCtx = null;
+      let musicTimer = null;
+      let ambienceTimer = null;
+      let musicStep = 0;
+      let ambienceNodes = null;
+
+      const player = {
+        x: state.checkpoint?.x ?? 70,
+        y: state.checkpoint?.y ?? 330,
+        w: 24,
+        h: 44,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        grounded: false,
+        lives: state.lives ?? 10,
+        inv: 0,
+        attack: 0,
+        attackPose: "slash",
+        pogoGrace: 0,
+        heavy: 0,
+        heavyCooldown: 0,
+        doubleJumpReady: true,
+        checkpoint: state.checkpoint ?? { id: "cp-1", x: 70, y: 330 },
+      };
+
+      const world = createWorld();
+      const pet = {
+        x: player.x - 34,
+        y: player.y - 22,
+        vx: 0,
+        vy: 0,
+        cooldown: 0,
+        bob: 0,
+      };
+      let cameraX = 0;
+      let cameraY = 0;
+      let particles = [];
+      let floatingText = [];
+      let attacks = [];
+      let petShots = [];
+      let enemyKills = 0;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return freshState();
+          return { ...freshState(), ...JSON.parse(raw) };
+        } catch {
+          return freshState();
+        }
+      }
+
+      function freshState() {
+        return {
+          score: 0,
+          lives: 10,
+          habits: Object.fromEntries(baseHabits.map((habit) => [habit.id, false])),
+          customHabits: [],
+          unlocked: { doubleJump: false, dashGate: false, heavyGate: false },
+          equipment: {},
+          orbs: {},
+          defeated: {},
+          checkpoint: { id: "cp-1", x: 70, y: 330 },
+        };
+      }
+
+      function saveState() {
+        state.lives = player.lives;
+        state.checkpoint = player.checkpoint;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function maxLives() {
+        if (state.equipment?.crown) return 18;
+        if (state.equipment?.heart) return 15;
+        return state.equipment?.helm ? 12 : 10;
+      }
+
+      function attackDamage(base = 1) {
+        return base + (state.equipment?.sword ? 1 : 0) + (state.equipment?.amulet ? 1 : 0);
+      }
+
+      function heavyDamage(base = 2) {
+        return attackDamage(base) + (state.equipment?.gauntlet ? 2 : 0);
+      }
+
+      function incomingDamage(amount) {
+        const reduction = (state.equipment?.armor ? 1 : 0) + (state.equipment?.shield ? 1 : 0);
+        return Math.max(1, amount - reduction);
+      }
+
+      function petDamage() {
+        return 1 + (state.equipment?.flame ? 1 : 0) + (state.equipment?.flame2 ? 1 : 0);
+      }
+
+      function petCooldown() {
+        if (state.equipment?.dragon2) return 30;
+        return state.equipment?.dragon ? 48 : 86;
+      }
+
+      function createWorld() {
+        const rooms = [
+          {
+            id: "1-1",
+            x: 0,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#17120e",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(120, 404, 160, 22, "moss"),
+              rect(350, 350, 130, 22, "moss"),
+              rect(610, 406, 150, 22, "moss"),
+              rect(890, 304, 70, 22, "stone"),
+            ],
+            hazards: [rect(505, 464, 82, 24, "spikes")],
+            enemies: [
+              enemy("slime-a", 400, 318, 80, "crawler"),
+              enemy("bat-a", 690, 330, 110, "bat"),
+            ],
+            orbs: [orb("orb-1", 245, 368, 8)],
+            gates: [],
+            checkpoints: [checkpoint("cp-1", 62, 488)],
+            decor: [{ x: 70, y: 456, type: "torch" }, { x: 820, y: 456, type: "torch" }],
+          },
+          {
+            id: "1-2",
+            x: 960,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1a130f",
+            platforms: [
+              rect(0, 488, 360, 52, "stone"),
+              rect(520, 488, 440, 52, "stone"),
+              rect(160, 384, 118, 22, "moss"),
+              rect(410, 328, 116, 22, "moss"),
+              rect(640, 268, 116, 22, "moss"),
+              rect(820, 202, 140, 22, "moss"),
+            ],
+            hazards: [rect(360, 512, 160, 28, "pit"), rect(708, 464, 96, 24, "spikes")],
+            enemies: [
+              enemy("guard-a", 585, 444, 120, "guard"),
+              enemy("bat-b", 760, 162, 90, "bat"),
+            ],
+            orbs: [orb("orb-2", 865, 166, 10)],
+            gates: [gate("gate-1", 492, 360, 28, 128, 18, "points")],
+            checkpoints: [checkpoint("cp-2", 552, 488)],
+            decor: [{ x: 60, y: 456, type: "banner" }, { x: 910, y: 170, type: "window" }],
+          },
+          {
+            id: "2-1",
+            x: 1920,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#17140f",
+            platforms: [
+              rect(0, 488, 220, 52, "stone"),
+              rect(330, 488, 630, 52, "stone"),
+              rect(210, 398, 120, 22, "moss"),
+              rect(410, 334, 128, 22, "moss"),
+              rect(620, 276, 122, 22, "moss"),
+              rect(775, 384, 144, 22, "moss"),
+            ],
+            hazards: [rect(220, 512, 110, 28, "pit")],
+            enemies: [
+              enemy("guard-b", 455, 290, 105, "guard"),
+              enemy("slime-b", 820, 352, 90, "crawler"),
+            ],
+            orbs: [orb("orb-3", 690, 240, 12)],
+            gates: [gate("gate-2", 912, 300, 28, 188, 2, "orbs")],
+            checkpoints: [checkpoint("cp-3", 368, 488)],
+            decor: [{ x: 78, y: 456, type: "shrine" }, { x: 560, y: 456, type: "torch" }],
+          },
+          {
+            id: "3-1",
+            x: 2880,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1b1210",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(95, 374, 150, 22, "moss"),
+              rect(330, 302, 170, 22, "moss"),
+              rect(605, 374, 150, 22, "moss"),
+              rect(730, 220, 120, 22, "moss"),
+            ],
+            hazards: [rect(248, 464, 78, 24, "spikes"), rect(520, 464, 88, 24, "spikes")],
+            enemies: [
+              enemy("boss", 760, 432, 92, "boss"),
+              enemy("bat-c", 440, 230, 120, "bat"),
+            ],
+            orbs: [orb("orb-4", 802, 184, 16)],
+            gates: [],
+            checkpoints: [checkpoint("cp-4", 118, 488)],
+            decor: [{ x: 54, y: 456, type: "banner" }, { x: 875, y: 456, type: "shrine" }],
+          },
+          {
+            id: "4-1",
+            x: 3840,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#17100c",
+            platforms: [
+              rect(0, 488, 260, 52, "stone"),
+              rect(420, 488, 540, 52, "stone"),
+              rect(145, 388, 128, 22, "moss"),
+              rect(350, 324, 116, 22, "moss"),
+              rect(560, 266, 116, 22, "moss"),
+              rect(760, 342, 126, 22, "moss"),
+            ],
+            hazards: [rect(260, 512, 160, 28, "pit"), rect(642, 464, 88, 24, "spikes")],
+            enemies: [
+              enemy("bat-d", 410, 260, 112, "bat"),
+              enemy("guard-c", 780, 300, 120, "guard"),
+              enemy("slime-c", 545, 456, 90, "crawler"),
+            ],
+            orbs: [orb("orb-5", 612, 230, 18)],
+            gates: [gate("gate-3", 904, 320, 28, 168, 42, "points")],
+            checkpoints: [checkpoint("cp-5", 438, 488)],
+            decor: [{ x: 70, y: 456, type: "torch" }, { x: 812, y: 300, type: "window" }],
+          },
+          {
+            id: "5-1",
+            x: 4800,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1d140f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(108, 410, 142, 22, "moss"),
+              rect(310, 338, 130, 22, "moss"),
+              rect(510, 274, 130, 22, "moss"),
+              rect(700, 208, 150, 22, "moss"),
+            ],
+            hazards: [rect(270, 464, 86, 24, "spikes"), rect(450, 464, 92, 24, "spikes"), rect(650, 464, 92, 24, "spikes")],
+            enemies: [
+              enemy("slime-d", 180, 378, 75, "crawler"),
+              enemy("bat-e", 560, 220, 130, "bat"),
+              enemy("boss-ember", 785, 430, 110, "boss"),
+            ],
+            orbs: [orb("orb-6", 775, 172, 22)],
+            gates: [],
+            checkpoints: [checkpoint("cp-6", 68, 488)],
+            decor: [{ x: 72, y: 456, type: "shrine" }, { x: 875, y: 456, type: "torch" }],
+          },
+          {
+            id: "6-1",
+            x: 5760,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1b120c",
+            platforms: [
+              rect(0, 488, 310, 52, "stone"),
+              rect(470, 488, 490, 52, "stone"),
+              rect(120, 360, 130, 22, "moss"),
+              rect(330, 292, 120, 22, "moss"),
+              rect(520, 360, 132, 22, "moss"),
+              rect(748, 286, 142, 22, "moss"),
+            ],
+            hazards: [rect(310, 512, 160, 28, "pit"), rect(568, 464, 74, 24, "spikes")],
+            enemies: [
+              enemy("guard-d", 545, 444, 120, "guard"),
+              enemy("bat-f", 365, 236, 120, "bat"),
+              enemy("slime-e", 800, 254, 68, "crawler"),
+            ],
+            orbs: [orb("orb-7", 812, 250, 18)],
+            gates: [],
+            checkpoints: [checkpoint("cp-7", 500, 488)],
+            decor: [{ x: 70, y: 456, type: "torch" }, { x: 840, y: 250, type: "window" }],
+          },
+          {
+            id: "7-1",
+            x: 6720,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#20150f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(86, 396, 118, 22, "moss"),
+              rect(270, 330, 118, 22, "moss"),
+              rect(460, 264, 118, 22, "moss"),
+              rect(650, 330, 118, 22, "moss"),
+              rect(815, 396, 118, 22, "moss"),
+            ],
+            hazards: [rect(220, 464, 72, 24, "spikes"), rect(410, 464, 82, 24, "spikes"), rect(600, 464, 82, 24, "spikes"), rect(792, 464, 72, 24, "spikes")],
+            enemies: [
+              enemy("bat-g", 500, 214, 150, "bat"),
+              enemy("guard-e", 690, 288, 86, "guard"),
+              enemy("slime-f", 145, 364, 62, "crawler"),
+            ],
+            orbs: [orb("orb-8", 520, 228, 20)],
+            gates: [gate("gate-4", 28, 320, 28, 168, 6, "orbs")],
+            checkpoints: [checkpoint("cp-8", 58, 488)],
+            decor: [{ x: 52, y: 456, type: "shrine" }, { x: 892, y: 456, type: "torch" }],
+          },
+          {
+            id: "8-1",
+            x: 7680,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1a100b",
+            platforms: [
+              rect(0, 488, 210, 52, "stone"),
+              rect(340, 488, 230, 52, "stone"),
+              rect(720, 488, 240, 52, "stone"),
+              rect(190, 390, 118, 22, "moss"),
+              rect(410, 320, 118, 22, "moss"),
+              rect(620, 250, 118, 22, "moss"),
+              rect(785, 360, 116, 22, "moss"),
+            ],
+            hazards: [rect(210, 512, 130, 28, "pit"), rect(570, 512, 150, 28, "pit"), rect(426, 464, 82, 24, "spikes")],
+            enemies: [
+              enemy("bat-h", 640, 200, 120, "bat"),
+              enemy("guard-f", 790, 318, 92, "guard"),
+              enemy("slime-g", 410, 456, 72, "crawler"),
+            ],
+            orbs: [orb("orb-9", 672, 214, 22)],
+            gates: [],
+            checkpoints: [checkpoint("cp-9", 360, 488)],
+            decor: [{ x: 70, y: 456, type: "torch" }, { x: 615, y: 220, type: "window" }],
+          },
+          {
+            id: "9-1",
+            x: 8640,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#21160f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(130, 410, 150, 22, "moss"),
+              rect(345, 350, 132, 22, "moss"),
+              rect(560, 290, 132, 22, "moss"),
+              rect(760, 226, 150, 22, "moss"),
+            ],
+            hazards: [rect(310, 464, 86, 24, "spikes"), rect(500, 464, 86, 24, "spikes"), rect(690, 464, 86, 24, "spikes")],
+            enemies: [
+              enemy("guard-g", 360, 308, 105, "guard"),
+              enemy("bat-i", 625, 238, 125, "bat"),
+              enemy("boss-stone", 808, 430, 100, "boss"),
+            ],
+            orbs: [orb("orb-10", 832, 190, 24)],
+            gates: [gate("gate-5", 904, 300, 28, 188, 70, "points")],
+            checkpoints: [checkpoint("cp-10", 92, 488)],
+            decor: [{ x: 86, y: 456, type: "shrine" }, { x: 860, y: 456, type: "torch" }],
+          },
+          {
+            id: "10-1",
+            x: 9600,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#24170f",
+            platforms: [
+              rect(0, 488, 320, 52, "stone"),
+              rect(430, 488, 530, 52, "stone"),
+              rect(90, 360, 132, 22, "moss"),
+              rect(288, 282, 132, 22, "moss"),
+              rect(490, 214, 132, 22, "moss"),
+              rect(694, 292, 132, 22, "moss"),
+              rect(790, 404, 120, 22, "moss"),
+            ],
+            hazards: [rect(320, 512, 110, 28, "pit"), rect(530, 464, 92, 24, "spikes"), rect(650, 464, 92, 24, "spikes")],
+            enemies: [
+              enemy("bat-j", 520, 168, 140, "bat"),
+              enemy("guard-h", 705, 250, 95, "guard"),
+              enemy("slime-h", 835, 372, 65, "crawler"),
+              enemy("boss-crystal", 885, 430, 70, "boss"),
+            ],
+            orbs: [orb("orb-11", 544, 178, 30)],
+            gates: [],
+            checkpoints: [checkpoint("cp-11", 456, 488)],
+            decor: [{ x: 64, y: 456, type: "torch" }, { x: 524, y: 184, type: "window" }, { x: 876, y: 456, type: "shrine" }],
+          },
+          {
+            id: "11-1",
+            x: 10560,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1b110c",
+            platforms: [
+              rect(0, 488, 250, 52, "stone"),
+              rect(390, 488, 570, 52, "stone"),
+              rect(130, 382, 125, 22, "moss"),
+              rect(330, 318, 125, 22, "moss"),
+              rect(540, 252, 125, 22, "moss"),
+              rect(748, 342, 145, 22, "moss"),
+            ],
+            hazards: [rect(250, 512, 140, 28, "pit"), rect(588, 464, 90, 24, "spikes")],
+            enemies: [
+              enemy("bat-k", 575, 200, 132, "bat"),
+              enemy("guard-i", 765, 300, 108, "guard"),
+              enemy("slime-i", 440, 456, 70, "crawler"),
+            ],
+            orbs: [orb("orb-12", 592, 216, 28)],
+            gates: [],
+            checkpoints: [checkpoint("cp-12", 410, 488)],
+            decor: [{ x: 72, y: 456, type: "torch" }, { x: 820, y: 306, type: "window" }],
+          },
+          {
+            id: "12-1",
+            x: 11520,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#21160f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(80, 420, 120, 22, "moss"),
+              rect(250, 350, 120, 22, "moss"),
+              rect(425, 280, 120, 22, "moss"),
+              rect(600, 350, 120, 22, "moss"),
+              rect(770, 420, 120, 22, "moss"),
+            ],
+            hazards: [rect(216, 464, 84, 24, "spikes"), rect(390, 464, 84, 24, "spikes"), rect(564, 464, 84, 24, "spikes"), rect(738, 464, 84, 24, "spikes")],
+            enemies: [
+              enemy("guard-j", 258, 308, 84, "guard"),
+              enemy("bat-l", 505, 230, 150, "bat"),
+              enemy("slime-j", 805, 388, 62, "crawler"),
+            ],
+            orbs: [orb("orb-13", 485, 244, 30)],
+            gates: [gate("gate-6", 904, 300, 28, 188, 10, "orbs")],
+            checkpoints: [checkpoint("cp-13", 72, 488)],
+            decor: [{ x: 66, y: 456, type: "shrine" }, { x: 870, y: 456, type: "torch" }],
+          },
+          {
+            id: "13-1",
+            x: 12480,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1d130d",
+            platforms: [
+              rect(0, 488, 210, 52, "stone"),
+              rect(350, 488, 260, 52, "stone"),
+              rect(760, 488, 200, 52, "stone"),
+              rect(150, 390, 115, 22, "moss"),
+              rect(335, 320, 115, 22, "moss"),
+              rect(535, 250, 115, 22, "moss"),
+              rect(730, 330, 120, 22, "moss"),
+            ],
+            hazards: [rect(210, 512, 140, 28, "pit"), rect(610, 512, 150, 28, "pit"), rect(372, 464, 92, 24, "spikes")],
+            enemies: [
+              enemy("bat-m", 560, 202, 132, "bat"),
+              enemy("guard-k", 750, 288, 94, "guard"),
+              enemy("slime-k", 405, 456, 78, "crawler"),
+            ],
+            orbs: [orb("orb-14", 584, 214, 32)],
+            gates: [],
+            checkpoints: [checkpoint("cp-14", 368, 488)],
+            decor: [{ x: 78, y: 456, type: "torch" }, { x: 555, y: 220, type: "window" }],
+          },
+          {
+            id: "14-1",
+            x: 13440,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#24170f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(115, 390, 150, 22, "moss"),
+              rect(335, 324, 150, 22, "moss"),
+              rect(555, 258, 150, 22, "moss"),
+              rect(760, 190, 140, 22, "moss"),
+            ],
+            hazards: [rect(280, 464, 82, 24, "spikes"), rect(500, 464, 82, 24, "spikes"), rect(720, 464, 82, 24, "spikes")],
+            enemies: [
+              enemy("boss-iron", 790, 430, 90, "boss"),
+              enemy("bat-n", 610, 210, 110, "bat"),
+              enemy("guard-l", 370, 282, 90, "guard"),
+            ],
+            orbs: [orb("orb-15", 825, 154, 34)],
+            gates: [gate("gate-7", 34, 320, 28, 168, 950, "points")],
+            checkpoints: [checkpoint("cp-15", 88, 488)],
+            decor: [{ x: 80, y: 456, type: "shrine" }, { x: 880, y: 456, type: "torch" }],
+          },
+          {
+            id: "15-1",
+            x: 14400,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1a100b",
+            platforms: [
+              rect(0, 488, 300, 52, "stone"),
+              rect(450, 488, 510, 52, "stone"),
+              rect(92, 350, 125, 22, "moss"),
+              rect(286, 280, 125, 22, "moss"),
+              rect(500, 350, 125, 22, "moss"),
+              rect(710, 280, 125, 22, "moss"),
+            ],
+            hazards: [rect(300, 512, 150, 28, "pit"), rect(528, 464, 88, 24, "spikes"), rect(728, 464, 88, 24, "spikes")],
+            enemies: [
+              enemy("slime-l", 122, 318, 70, "crawler"),
+              enemy("bat-o", 530, 300, 120, "bat"),
+              enemy("guard-m", 748, 238, 86, "guard"),
+            ],
+            orbs: [orb("orb-16", 770, 244, 36)],
+            gates: [],
+            checkpoints: [checkpoint("cp-16", 470, 488)],
+            decor: [{ x: 64, y: 456, type: "torch" }, { x: 770, y: 246, type: "window" }],
+          },
+          {
+            id: "16-1",
+            x: 15360,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#21140d",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(90, 416, 115, 22, "moss"),
+              rect(260, 360, 115, 22, "moss"),
+              rect(430, 304, 115, 22, "moss"),
+              rect(600, 248, 115, 22, "moss"),
+              rect(770, 360, 115, 22, "moss"),
+            ],
+            hazards: [rect(230, 464, 78, 24, "spikes"), rect(400, 464, 78, 24, "spikes"), rect(570, 464, 78, 24, "spikes"), rect(740, 464, 78, 24, "spikes")],
+            enemies: [
+              enemy("bat-p", 632, 198, 140, "bat"),
+              enemy("guard-n", 780, 318, 95, "guard"),
+              enemy("slime-m", 104, 384, 60, "crawler"),
+            ],
+            orbs: [orb("orb-17", 642, 212, 38)],
+            gates: [gate("gate-8", 904, 312, 28, 176, 15, "orbs")],
+            checkpoints: [checkpoint("cp-17", 68, 488)],
+            decor: [{ x: 64, y: 456, type: "shrine" }, { x: 872, y: 456, type: "torch" }],
+          },
+          {
+            id: "17-1",
+            x: 16320,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1c120d",
+            platforms: [
+              rect(0, 488, 260, 52, "stone"),
+              rect(405, 488, 230, 52, "stone"),
+              rect(760, 488, 200, 52, "stone"),
+              rect(145, 390, 120, 22, "moss"),
+              rect(348, 320, 120, 22, "moss"),
+              rect(552, 250, 120, 22, "moss"),
+              rect(742, 352, 120, 22, "moss"),
+            ],
+            hazards: [rect(260, 512, 145, 28, "pit"), rect(635, 512, 125, 28, "pit"), rect(430, 464, 84, 24, "spikes")],
+            enemies: [
+              enemy("bat-q", 580, 202, 122, "bat"),
+              enemy("guard-o", 768, 310, 90, "guard"),
+              enemy("slime-n", 448, 456, 66, "crawler"),
+            ],
+            orbs: [orb("orb-18", 594, 214, 40)],
+            gates: [],
+            checkpoints: [checkpoint("cp-18", 426, 488)],
+            decor: [{ x: 76, y: 456, type: "torch" }, { x: 586, y: 218, type: "window" }],
+          },
+          {
+            id: "18-1",
+            x: 17280,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#23160e",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(116, 402, 140, 22, "moss"),
+              rect(326, 334, 140, 22, "moss"),
+              rect(536, 266, 140, 22, "moss"),
+              rect(746, 198, 140, 22, "moss"),
+            ],
+            hazards: [rect(292, 464, 90, 24, "spikes"), rect(502, 464, 90, 24, "spikes"), rect(712, 464, 90, 24, "spikes")],
+            enemies: [
+              enemy("boss-amber", 788, 430, 92, "boss"),
+              enemy("bat-r", 580, 216, 126, "bat"),
+              enemy("guard-p", 350, 292, 92, "guard"),
+            ],
+            orbs: [orb("orb-19", 818, 162, 42)],
+            gates: [gate("gate-9", 904, 302, 28, 186, 1400, "points")],
+            checkpoints: [checkpoint("cp-19", 86, 488)],
+            decor: [{ x: 82, y: 456, type: "shrine" }, { x: 868, y: 456, type: "torch" }],
+          },
+          {
+            id: "19-1",
+            x: 18240,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1b100b",
+            platforms: [
+              rect(0, 488, 340, 52, "stone"),
+              rect(500, 488, 460, 52, "stone"),
+              rect(122, 350, 120, 22, "moss"),
+              rect(314, 280, 120, 22, "moss"),
+              rect(520, 350, 120, 22, "moss"),
+              rect(724, 280, 120, 22, "moss"),
+            ],
+            hazards: [rect(340, 512, 160, 28, "pit"), rect(542, 464, 86, 24, "spikes"), rect(732, 464, 86, 24, "spikes")],
+            enemies: [
+              enemy("slime-o", 152, 318, 64, "crawler"),
+              enemy("bat-s", 548, 300, 126, "bat"),
+              enemy("guard-q", 746, 238, 88, "guard"),
+            ],
+            orbs: [orb("orb-20", 766, 244, 44)],
+            gates: [],
+            checkpoints: [checkpoint("cp-20", 520, 488)],
+            decor: [{ x: 72, y: 456, type: "torch" }, { x: 760, y: 246, type: "window" }],
+          },
+          {
+            id: "20-1",
+            x: 19200,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#28180f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(96, 410, 132, 22, "moss"),
+              rect(284, 342, 132, 22, "moss"),
+              rect(472, 274, 132, 22, "moss"),
+              rect(660, 206, 132, 22, "moss"),
+              rect(790, 356, 132, 22, "moss"),
+            ],
+            hazards: [rect(238, 464, 84, 24, "spikes"), rect(426, 464, 84, 24, "spikes"), rect(614, 464, 84, 24, "spikes"), rect(802, 464, 84, 24, "spikes")],
+            enemies: [
+              enemy("bat-t", 500, 224, 150, "bat"),
+              enemy("guard-r", 690, 164, 110, "guard"),
+              enemy("slime-p", 130, 378, 70, "crawler"),
+              enemy("boss-deep", 840, 430, 88, "boss"),
+            ],
+            orbs: [orb("orb-21", 724, 170, 60)],
+            gates: [],
+            checkpoints: [checkpoint("cp-21", 74, 488)],
+            decor: [{ x: 76, y: 456, type: "shrine" }, { x: 724, y: 180, type: "window" }, { x: 880, y: 456, type: "torch" }],
+          },
+          {
+            id: "21-1",
+            x: 20160,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1d120c",
+            platforms: [
+              rect(0, 488, 280, 52, "stone"),
+              rect(420, 488, 540, 52, "stone"),
+              rect(120, 382, 130, 22, "moss"),
+              rect(330, 310, 130, 22, "moss"),
+              rect(548, 238, 130, 22, "moss"),
+              rect(760, 332, 130, 22, "moss"),
+            ],
+            hazards: [rect(280, 512, 140, 28, "pit"), rect(566, 464, 90, 24, "spikes")],
+            enemies: [
+              enemy("bat-u", 578, 188, 130, "bat"),
+              enemy("guard-s", 770, 290, 90, "guard"),
+              enemy("slime-q", 455, 456, 70, "crawler"),
+            ],
+            orbs: [orb("orb-22", 608, 202, 50)],
+            gates: [],
+            checkpoints: [checkpoint("cp-22", 444, 488)],
+            decor: [{ x: 70, y: 456, type: "torch" }, { x: 606, y: 206, type: "window" }],
+          },
+          {
+            id: "22-1",
+            x: 21120,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#23150e",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(92, 406, 128, 22, "moss"),
+              rect(276, 338, 128, 22, "moss"),
+              rect(460, 270, 128, 22, "moss"),
+              rect(644, 338, 128, 22, "moss"),
+              rect(808, 406, 128, 22, "moss"),
+            ],
+            hazards: [rect(230, 464, 80, 24, "spikes"), rect(414, 464, 80, 24, "spikes"), rect(598, 464, 80, 24, "spikes"), rect(782, 464, 80, 24, "spikes")],
+            enemies: [
+              enemy("guard-t", 300, 296, 96, "guard"),
+              enemy("bat-v", 520, 220, 150, "bat"),
+              enemy("slime-r", 836, 374, 65, "crawler"),
+            ],
+            orbs: [orb("orb-23", 524, 232, 52)],
+            gates: [gate("gate-10", 904, 302, 28, 186, 20, "orbs")],
+            checkpoints: [checkpoint("cp-23", 70, 488)],
+            decor: [{ x: 70, y: 456, type: "shrine" }, { x: 870, y: 456, type: "torch" }],
+          },
+          {
+            id: "23-1",
+            x: 22080,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1c110c",
+            platforms: [
+              rect(0, 488, 220, 52, "stone"),
+              rect(350, 488, 230, 52, "stone"),
+              rect(730, 488, 230, 52, "stone"),
+              rect(170, 390, 120, 22, "moss"),
+              rect(370, 320, 120, 22, "moss"),
+              rect(580, 250, 120, 22, "moss"),
+              rect(760, 342, 120, 22, "moss"),
+            ],
+            hazards: [rect(220, 512, 130, 28, "pit"), rect(580, 512, 150, 28, "pit"), rect(392, 464, 86, 24, "spikes")],
+            enemies: [
+              enemy("bat-w", 610, 202, 130, "bat"),
+              enemy("guard-u", 780, 300, 92, "guard"),
+              enemy("slime-s", 388, 456, 70, "crawler"),
+            ],
+            orbs: [orb("orb-24", 626, 214, 54)],
+            gates: [],
+            checkpoints: [checkpoint("cp-24", 370, 488)],
+            decor: [{ x: 78, y: 456, type: "torch" }, { x: 624, y: 218, type: "window" }],
+          },
+          {
+            id: "24-1",
+            x: 23040,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#27180f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(120, 398, 150, 22, "moss"),
+              rect(340, 330, 150, 22, "moss"),
+              rect(560, 262, 150, 22, "moss"),
+              rect(760, 194, 150, 22, "moss"),
+            ],
+            hazards: [rect(292, 464, 88, 24, "spikes"), rect(512, 464, 88, 24, "spikes"), rect(732, 464, 88, 24, "spikes")],
+            enemies: [
+              enemy("boss-copper", 800, 430, 94, "boss"),
+              enemy("bat-x", 600, 212, 132, "bat"),
+              enemy("guard-v", 365, 288, 94, "guard"),
+            ],
+            orbs: [orb("orb-25", 824, 158, 56)],
+            gates: [gate("gate-11", 34, 320, 28, 168, 3000, "points")],
+            checkpoints: [checkpoint("cp-25", 88, 488)],
+            decor: [{ x: 86, y: 456, type: "shrine" }, { x: 875, y: 456, type: "torch" }],
+          },
+          {
+            id: "25-1",
+            x: 24000,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1a100b",
+            platforms: [
+              rect(0, 488, 310, 52, "stone"),
+              rect(470, 488, 490, 52, "stone"),
+              rect(96, 350, 128, 22, "moss"),
+              rect(298, 278, 128, 22, "moss"),
+              rect(510, 350, 128, 22, "moss"),
+              rect(722, 278, 128, 22, "moss"),
+            ],
+            hazards: [rect(310, 512, 160, 28, "pit"), rect(526, 464, 88, 24, "spikes"), rect(740, 464, 88, 24, "spikes")],
+            enemies: [
+              enemy("slime-t", 130, 318, 66, "crawler"),
+              enemy("bat-y", 540, 300, 130, "bat"),
+              enemy("guard-w", 752, 236, 92, "guard"),
+            ],
+            orbs: [orb("orb-26", 766, 240, 58)],
+            gates: [],
+            checkpoints: [checkpoint("cp-26", 490, 488)],
+            decor: [{ x: 66, y: 456, type: "torch" }, { x: 766, y: 244, type: "window" }],
+          },
+          {
+            id: "26-1",
+            x: 24960,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#21150e",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(80, 420, 120, 22, "moss"),
+              rect(250, 364, 120, 22, "moss"),
+              rect(420, 308, 120, 22, "moss"),
+              rect(590, 252, 120, 22, "moss"),
+              rect(760, 364, 120, 22, "moss"),
+            ],
+            hazards: [rect(220, 464, 82, 24, "spikes"), rect(390, 464, 82, 24, "spikes"), rect(560, 464, 82, 24, "spikes"), rect(730, 464, 82, 24, "spikes")],
+            enemies: [
+              enemy("bat-z", 620, 202, 145, "bat"),
+              enemy("guard-x", 778, 322, 96, "guard"),
+              enemy("slime-u", 100, 388, 62, "crawler"),
+            ],
+            orbs: [orb("orb-27", 632, 214, 60)],
+            gates: [gate("gate-12", 904, 312, 28, 176, 25, "orbs")],
+            checkpoints: [checkpoint("cp-27", 68, 488)],
+            decor: [{ x: 64, y: 456, type: "shrine" }, { x: 872, y: 456, type: "torch" }],
+          },
+          {
+            id: "27-1",
+            x: 25920,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1d120c",
+            platforms: [
+              rect(0, 488, 260, 52, "stone"),
+              rect(405, 488, 230, 52, "stone"),
+              rect(760, 488, 200, 52, "stone"),
+              rect(145, 390, 120, 22, "moss"),
+              rect(348, 320, 120, 22, "moss"),
+              rect(552, 250, 120, 22, "moss"),
+              rect(742, 352, 120, 22, "moss"),
+            ],
+            hazards: [rect(260, 512, 145, 28, "pit"), rect(635, 512, 125, 28, "pit"), rect(430, 464, 84, 24, "spikes")],
+            enemies: [
+              enemy("bat-aa", 580, 202, 122, "bat"),
+              enemy("guard-y", 768, 310, 90, "guard"),
+              enemy("slime-v", 448, 456, 66, "crawler"),
+            ],
+            orbs: [orb("orb-28", 594, 214, 62)],
+            gates: [],
+            checkpoints: [checkpoint("cp-28", 426, 488)],
+            decor: [{ x: 76, y: 456, type: "torch" }, { x: 586, y: 218, type: "window" }],
+          },
+          {
+            id: "28-1",
+            x: 26880,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#26170f",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(116, 402, 140, 22, "moss"),
+              rect(326, 334, 140, 22, "moss"),
+              rect(536, 266, 140, 22, "moss"),
+              rect(746, 198, 140, 22, "moss"),
+            ],
+            hazards: [rect(292, 464, 90, 24, "spikes"), rect(502, 464, 90, 24, "spikes"), rect(712, 464, 90, 24, "spikes")],
+            enemies: [
+              enemy("boss-obsidian", 788, 430, 92, "boss"),
+              enemy("bat-ab", 580, 216, 126, "bat"),
+              enemy("guard-z", 350, 292, 92, "guard"),
+            ],
+            orbs: [orb("orb-29", 818, 162, 64)],
+            gates: [gate("gate-13", 904, 302, 28, 186, 5500, "points")],
+            checkpoints: [checkpoint("cp-29", 86, 488)],
+            decor: [{ x: 82, y: 456, type: "shrine" }, { x: 868, y: 456, type: "torch" }],
+          },
+          {
+            id: "29-1",
+            x: 27840,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#1b100b",
+            platforms: [
+              rect(0, 488, 340, 52, "stone"),
+              rect(500, 488, 460, 52, "stone"),
+              rect(122, 350, 120, 22, "moss"),
+              rect(314, 280, 120, 22, "moss"),
+              rect(520, 350, 120, 22, "moss"),
+              rect(724, 280, 120, 22, "moss"),
+            ],
+            hazards: [rect(340, 512, 160, 28, "pit"), rect(542, 464, 86, 24, "spikes"), rect(732, 464, 86, 24, "spikes")],
+            enemies: [
+              enemy("slime-w", 152, 318, 64, "crawler"),
+              enemy("bat-ac", 548, 300, 126, "bat"),
+              enemy("guard-aa", 746, 238, 88, "guard"),
+            ],
+            orbs: [orb("orb-30", 766, 244, 66)],
+            gates: [],
+            checkpoints: [checkpoint("cp-30", 520, 488)],
+            decor: [{ x: 72, y: 456, type: "torch" }, { x: 760, y: 246, type: "window" }],
+          },
+          {
+            id: "30-1",
+            x: 28800,
+            y: 0,
+            w: 960,
+            h: 540,
+            bg: "#2b1a10",
+            platforms: [
+              rect(0, 488, 960, 52, "stone"),
+              rect(928, 126, 32, 362, "stone"),
+              rect(88, 402, 150, 22, "moss"),
+              rect(314, 330, 150, 22, "moss"),
+              rect(540, 330, 150, 22, "moss"),
+              rect(396, 236, 168, 22, "moss"),
+              rect(734, 402, 150, 22, "moss"),
+            ],
+            hazards: [],
+            enemies: [
+              enemy("boss-ancient", 428, 370, 190, "finalBoss"),
+            ],
+            orbs: [orb("orb-31", 724, 170, 80)],
+            gates: [],
+            checkpoints: [checkpoint("cp-31", 74, 488)],
+            decor: [{ x: 76, y: 456, type: "shrine" }, { x: 724, y: 180, type: "window" }, { x: 880, y: 456, type: "torch" }],
+          },
+        ];
+
+        for (const room of rooms) {
+          for (const e of room.enemies) {
+            e.home = room.x + e.x;
+            e.x += room.x;
+            e.y += room.y;
+            e.spawnX = e.x;
+            e.spawnY = e.y;
+            e.alive = !state.defeated[e.id];
+          }
+          for (const o of room.orbs) {
+            o.x += room.x;
+            o.y += room.y;
+            o.collected = Boolean(state.orbs[o.id]);
+          }
+          for (const g of room.gates) {
+            g.x += room.x;
+            g.y += room.y;
+          }
+          for (const c of room.checkpoints) {
+            c.x += room.x;
+            c.y += room.y;
+            c.spawnX += room.x;
+            c.spawnY += room.y;
+          }
+        }
+
+        return {
+          width: rooms.length * 960,
+          height: 540,
+          rooms,
+        };
+      }
+
+      function rect(x, y, w, h, kind) {
+        return { x, y, w, h, kind };
+      }
+
+      function enemy(id, x, y, range, kind) {
+        const stats = {
+          crawler: { w: 30, h: 24, hp: 2, speed: 0.7, damage: 1 },
+          bat: { w: 30, h: 24, hp: 2, speed: 1.1, damage: 1 },
+          guard: { w: 28, h: 42, hp: 4, speed: 0.75, damage: 2 },
+          boss: { w: 48, h: 58, hp: 10, speed: 0.55, damage: 2 },
+          finalBoss: { w: 104, h: 118, hp: 60, speed: 0.36, damage: 4 },
+        }[kind];
+        return { id, x, y, range, kind, ...stats, maxHp: stats.hp, vx: stats.speed, hit: 0 };
+      }
+
+      function orb(id, x, y, points) {
+        return { id, x, y, r: 12, points };
+      }
+
+      function gate(id, x, y, w, h, cost, type) {
+        return { id, x, y, w, h, cost, type };
+      }
+
+      function checkpoint(id, x, y) {
+        return { id, x, y, w: 34, h: 58, spawnX: x + 5, spawnY: y - 44 };
+      }
+
+      function currentRoom() {
+        return world.rooms.find((room) => (
+          player.x + player.w * 0.5 >= room.x &&
+          player.x + player.w * 0.5 < room.x + room.w
+        )) || world.rooms[0];
+      }
+
+      function solids() {
+        const room = currentRoom();
+        const platforms = room.platforms.map((p) => ({ ...p, x: p.x + room.x, y: p.y + room.y }));
+        const closedGates = room.gates.filter((g) => !gateOpen(g));
+        return platforms.concat(closedGates);
+      }
+
+      function hazards() {
+        const room = currentRoom();
+        return room.hazards.map((h) => ({ ...h, x: h.x + room.x, y: h.y + room.y }));
+      }
+
+      function allEnemies() {
+        return world.rooms.flatMap((room) => room.enemies).filter((e) => e.alive);
+      }
+
+      function allOrbs() {
+        return world.rooms.flatMap((room) => room.orbs).filter((o) => !o.collected);
+      }
+
+      function allCheckpoints() {
+        return world.rooms.flatMap((room) => room.checkpoints);
+      }
+
+      function gateOpen(g) {
+        if (g.type === "points") return state.score >= g.cost;
+        if (g.type === "orbs") return collectedOrbs() >= g.cost;
+        return false;
+      }
+
+      function collectedOrbs() {
+        return Object.values(state.orbs).filter(Boolean).length;
+      }
+
+      function allHabits() {
+        return baseHabits.concat(state.customHabits ?? []);
+      }
+
+      function renderHabits() {
+        habitItems.innerHTML = "";
+        shopList.innerHTML = "";
+        const habits = allHabits();
+        const doneCount = habits.filter((habit) => state.habits[habit.id]).length;
+        habitMeter.style.width = `${habits.length ? (doneCount / habits.length) * 100 : 0}%`;
+
+        for (const habit of habits) {
+          const row = document.createElement("div");
+          row.className = `habit ${state.habits[habit.id] ? "done" : ""}`;
+          row.innerHTML = `
+            <span class="habit-icon">${habit.icon}</span>
+            <span><strong>${habit.name}</strong><small>${habit.detail}</small></span>
+            ${habit.custom ? `<button class="habit-delete" title="Deletar hábito" aria-label="Deletar ${habit.name}">×</button>` : `<em>+${habit.points}</em>`}
+          `;
+          row.addEventListener("click", () => completeHabit(habit.id));
+          if (habit.custom) {
+            row.querySelector(".habit-delete").addEventListener("click", (event) => {
+              event.stopPropagation();
+              deleteHabit(habit.id);
+            });
+          }
+          habitItems.appendChild(row);
+        }
+
+        for (const item of shopItems) {
+          const owned = Boolean(state.equipment?.[item.id]);
+          const canBuy = state.score >= item.cost && !owned;
+          const button = document.createElement("button");
+          button.className = `shop-item ${owned ? "owned" : ""} ${canBuy ? "" : "locked"}`;
+          button.type = "button";
+          button.innerHTML = `
+            <span class="shop-icon">${item.icon}</span>
+            <span><strong>${item.name}</strong><small>${item.detail}</small></span>
+            <em>${owned ? "ok" : item.cost}</em>
+          `;
+          button.addEventListener("click", () => buyItem(item.id));
+          shopList.appendChild(button);
+        }
+      }
+
+      function completeHabit(id) {
+        if (state.habits[id]) return;
+        const habit = allHabits().find((item) => item.id === id);
+        if (!habit) return;
+        state.habits[id] = true;
+        addScore(habit.points, 30, 80);
+        player.lives = Math.min(maxLives(), player.lives + 1);
+        beep(420, 0.04, "triangle");
+        toastMessage(`${habit.name}: +${habit.points}`);
+        saveState();
+        renderHabits();
+        updateHud();
+      }
+
+      function addCustomHabit() {
+        const name = habitNameInput.value.trim();
+        const points = clamp(Number(habitPointsInput.value) || 5, 1, 99);
+        if (!name) {
+          toastMessage("Digite um hábito");
+          return;
+        }
+        const id = `custom-${Date.now().toString(36)}-${Math.floor(Math.random() * 999)}`;
+        const icon = name[0].toUpperCase();
+        state.customHabits = state.customHabits ?? [];
+        state.customHabits.push({ id, name, detail: "Hábito criado", points, icon, custom: true });
+        state.habits[id] = false;
+        habitNameInput.value = "";
+        habitPointsInput.value = "5";
+        toastMessage("Hábito criado");
+        saveState();
+        renderHabits();
+      }
+
+      function deleteHabit(id) {
+        state.customHabits = (state.customHabits ?? []).filter((habit) => habit.id !== id);
+        delete state.habits[id];
+        toastMessage("Hábito deletado");
+        saveState();
+        renderHabits();
+      }
+
+      function buyItem(id) {
+        const item = shopItems.find((entry) => entry.id === id);
+        if (!item || state.equipment?.[id]) return;
+        if (state.score < item.cost) {
+          toastMessage("Pontos insuficientes");
+          beep(120, 0.04, "square");
+          return;
+        }
+        state.score -= item.cost;
+        state.equipment = { ...(state.equipment ?? {}), [id]: true };
+        if (id === "helm" || id === "heart" || id === "crown") player.lives = Math.min(maxLives(), player.lives + 2);
+        sparkle(player.x + player.w / 2, player.y + player.h / 2, "#f2b84b", 28);
+        toastMessage(`${item.name} comprado`);
+        beep(920, 0.07, "triangle");
+        saveState();
+        renderHabits();
+        updateHud();
+      }
+
+      function addScore(amount, x, y) {
+        state.score += amount;
+        floatingText.push({ text: `+${amount}`, x: player.x + x, y: player.y + y, vy: -0.45, life: 70, color: "#f2b84b" });
+        if (!state.unlocked.doubleJump && state.score >= 20) {
+          state.unlocked.doubleJump = true;
+          toastMessage("Salto duplo despertou");
+          sparkle(player.x + player.w / 2, player.y + player.h / 2, "#58c7d7", 32);
+        }
+        if (!state.unlocked.heavyGate && state.score >= 36) {
+          state.unlocked.heavyGate = true;
+          toastMessage("Golpe pesado fortalecido");
+          sparkle(player.x + player.w / 2, player.y + player.h / 2, "#f2b84b", 32);
+        }
+        saveState();
+        renderHabits();
+        updateHud();
+      }
+
+      function toastMessage(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        messageTimer = 150;
+      }
+
+      function updateHud() {
+        lifeText.textContent = player.lives;
+        scoreText.textContent = state.score;
+        roomText.textContent = `${currentRoom().id}/${world.rooms.length}`;
+        orbText.textContent = collectedOrbs();
+      }
+
+      function goFirstRoom() {
+        player.x = 70;
+        player.y = 330;
+        player.vx = 0;
+        player.vy = 0;
+        player.inv = 30;
+        cameraX = 0;
+        cameraY = 0;
+        pet.x = player.x - 34;
+        pet.y = player.y - 22;
+        pet.vx = 0;
+        pet.vy = 0;
+        toastMessage("Primeira sala");
+        sparkle(player.x + player.w / 2, player.y + player.h / 2, "#58c7d7", 24);
+        saveState();
+        updateHud();
+        canvas.focus();
+      }
+
+      function resetGame() {
+        state = freshState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        player.x = 70;
+        player.y = 330;
+        player.vx = 0;
+        player.vy = 0;
+        player.lives = maxLives();
+        player.inv = 0;
+        player.checkpoint = { id: "cp-1", x: 70, y: 330 };
+        state.checkpoint = player.checkpoint;
+        for (const room of world.rooms) {
+          for (const e of room.enemies) {
+            e.hp = e.maxHp;
+            e.alive = true;
+            e.hit = 0;
+          }
+          for (const o of room.orbs) {
+            o.collected = false;
+          }
+        }
+        particles = [];
+        floatingText = [];
+        attacks = [];
+        petShots = [];
+        pet.x = player.x - 34;
+        pet.y = player.y - 22;
+        pet.vx = 0;
+        pet.vy = 0;
+        pet.cooldown = 0;
+        renderHabits();
+        updateHud();
+        toastMessage("Jornada reiniciada");
+      }
+
+      function newDay() {
+        state.habits = Object.fromEntries(allHabits().map((habit) => [habit.id, false]));
+        player.lives = Math.min(maxLives(), player.lives + 2);
+        renderHabits();
+        updateHud();
+        saveState();
+        toastMessage("Hábitos renovados");
+      }
+
+      function focusMode() {
+        canvas.focus();
+        toastMessage("Foco ativado");
+      }
+
+      function handleInput() {
+        const left = keys.has("ArrowLeft") || keys.has("a");
+        const right = keys.has("ArrowRight") || keys.has("d");
+        const down = keys.has("ArrowDown") || keys.has("s");
+        input.jump = keys.has("ArrowUp") || keys.has("z") || keys.has("Z") || keys.has("w");
+
+        const speedBonus = state.equipment?.boots ? 1.18 : 1;
+        const accel = (player.grounded ? 0.82 : 0.54) * speedBonus;
+        if (left) {
+          player.vx -= accel;
+          player.facing = -1;
+        }
+        if (right) {
+          player.vx += accel;
+          player.facing = 1;
+        }
+        player.vx = clamp(player.vx, -4.6 * speedBonus, 4.6 * speedBonus);
+
+        if (input.jumpPressed) {
+          if (player.grounded) {
+            player.vy = -12.8;
+            player.grounded = false;
+            player.doubleJumpReady = true;
+            jumpDust();
+            beep(220, 0.035, "square");
+          } else if (state.unlocked.doubleJump && player.doubleJumpReady) {
+            player.vy = -11.2;
+            player.doubleJumpReady = false;
+            sparkle(player.x + player.w / 2, player.y + player.h, "#58c7d7", 16);
+            beep(310, 0.035, "square");
+          }
+        }
+
+        if (input.attackPressed && player.attack <= 0) {
+          const downward = down && !player.grounded;
+          player.attack = downward ? 16 : 14;
+          player.attackPose = downward ? "downslash" : "slash";
+          if (downward) {
+            attacks.push({
+              x: player.x - 8,
+              y: player.y + player.h - 4,
+              w: player.w + 16,
+              h: 50,
+              life: 10,
+              damage: attackDamage(1),
+              dir: 0,
+              kind: "downslash",
+              pogoed: false,
+            });
+          } else {
+            attacks.push({
+              x: player.x + (player.facing > 0 ? player.w - 4 : -62),
+              y: player.y + 2,
+              w: 90,
+              h: 44,
+              life: 11,
+              damage: attackDamage(1),
+              dir: player.facing,
+              kind: "slash",
+              pogoed: false,
+            });
+          }
+          slashParticles();
+          beep(540, 0.025, "sawtooth");
+        }
+
+        if (input.heavyPressed && player.heavyCooldown <= 0) {
+          player.heavy = 24;
+          const heavyBaseCooldown = state.unlocked.heavyGate ? 55 : 82;
+          player.heavyCooldown = state.equipment?.focusCharm ? Math.floor(heavyBaseCooldown * 0.65) : heavyBaseCooldown;
+          attacks.push({
+            x: player.x + (player.facing > 0 ? player.w : -74),
+            y: player.y + 0,
+            w: 98,
+            h: 46,
+            life: 15,
+            damage: heavyDamage(state.unlocked.heavyGate ? 3 : 2),
+            dir: player.facing,
+            kind: "heavy",
+          });
+          sparkle(player.x + player.w / 2 + player.facing * 26, player.y + 22, "#f2b84b", 12);
+          beep(160, 0.05, "triangle");
+        }
+
+        input.jumpPressed = false;
+        input.attackPressed = false;
+        input.heavyPressed = false;
+      }
+
+      function physics() {
+        player.vy = Math.min(MAX_FALL, player.vy + GRAVITY);
+        player.vx *= FRICTION;
+        if (Math.abs(player.vx) < 0.05) player.vx = 0;
+
+        moveAxis("x");
+        moveAxis("y");
+
+        player.x = clamp(player.x, 0, world.width - player.w);
+        if (player.y > H + 120) takeDamage(2, true);
+
+        if (player.inv > 0) player.inv--;
+        if (player.pogoGrace > 0) player.pogoGrace--;
+        if (player.attack > 0) player.attack--;
+        if (player.heavy > 0) player.heavy--;
+        if (player.heavyCooldown > 0) player.heavyCooldown--;
+      }
+
+      function moveAxis(axis) {
+        if (axis === "x") {
+          player.x += player.vx;
+        } else {
+          player.y += player.vy;
+          player.grounded = false;
+        }
+
+        for (const solid of solids()) {
+          if (!hit(player, solid)) continue;
+          if (axis === "x") {
+            if (player.vx > 0) player.x = solid.x - player.w;
+            if (player.vx < 0) player.x = solid.x + solid.w;
+            player.vx = 0;
+          } else {
+            if (player.vy > 0) {
+              player.y = solid.y - player.h;
+              player.grounded = true;
+              player.doubleJumpReady = true;
+            }
+            if (player.vy < 0) player.y = solid.y + solid.h;
+            player.vy = 0;
+          }
+        }
+      }
+
+      function updateEnemies() {
+        for (const e of allEnemies()) {
+          if (e.hit > 0) e.hit--;
+          if (e.kind === "bat") {
+            e.x += e.vx;
+            e.y += Math.sin(performance.now() / 260 + e.home * 0.01) * 0.9;
+          } else {
+            e.x += e.vx;
+          }
+
+          if (Math.abs(e.x - e.home) > e.range) e.vx *= -1;
+          const close = Math.abs((player.x + player.w / 2) - (e.x + e.w / 2)) < 220;
+          if (close && e.kind !== "boss" && e.kind !== "finalBoss") e.vx += Math.sign(player.x - e.x) * 0.018;
+          e.vx = clamp(e.vx, -e.speed * 1.8, e.speed * 1.8);
+
+          if (hit(player, e)) {
+            const push = player.x < e.x ? -1 : 1;
+            takeDamage(e.damage, false, push);
+          }
+        }
+      }
+
+      function updatePet() {
+        pet.bob += 0.08;
+        const targetX = player.x - player.facing * 34;
+        const targetY = player.y - 24 + Math.sin(pet.bob) * 6;
+        pet.vx += (targetX - pet.x) * 0.045;
+        pet.vy += (targetY - pet.y) * 0.045;
+        pet.vx *= 0.82;
+        pet.vy *= 0.82;
+        pet.x += pet.vx;
+        pet.y += pet.vy;
+
+        if (pet.cooldown > 0) pet.cooldown--;
+        const target = nearestEnemy(pet.x, pet.y, 260);
+        if (target && pet.cooldown <= 0) {
+          const tx = target.x + target.w / 2;
+          const ty = target.y + target.h / 2;
+          const angle = Math.atan2(ty - pet.y, tx - pet.x);
+          petShots.push({
+            x: pet.x + 12,
+            y: pet.y + 10,
+            vx: Math.cos(angle) * 4.2,
+            vy: Math.sin(angle) * 4.2,
+            w: 10,
+            h: 10,
+            life: 78,
+            damage: petDamage(),
+          });
+          sparkle(pet.x + 12, pet.y + 10, "#ff9f43", 5);
+          beep(760, 0.025, "triangle");
+          pet.cooldown = petCooldown();
+        }
+      }
+
+      function nearestEnemy(x, y, range) {
+        let best = null;
+        let bestDist = range * range;
+        for (const e of allEnemies()) {
+          const ex = e.x + e.w / 2;
+          const ey = e.y + e.h / 2;
+          const dist = (ex - x) ** 2 + (ey - y) ** 2;
+          if (dist >= bestDist) continue;
+          best = e;
+          bestDist = dist;
+        }
+        return best;
+      }
+
+      function updatePetShots() {
+        for (const shot of petShots) {
+          shot.life--;
+          shot.x += shot.vx;
+          shot.y += shot.vy;
+          shot.vy += Math.sin(shot.life * 0.2) * 0.015;
+          for (const e of allEnemies()) {
+            if (e.hit > 0 || !hit(shot, e)) continue;
+            e.hp -= shot.damage;
+            e.hit = 8;
+            shot.life = 0;
+            sparkle(e.x + e.w / 2, e.y + e.h / 2, "#ff9f43", 14);
+            floatingText.push({ text: `-${shot.damage}`, x: e.x + e.w / 2, y: e.y, vy: -0.42, life: 30, color: "#ff9f43" });
+            if (e.hp <= 0) {
+              e.alive = false;
+              state.defeated[e.id] = true;
+              defeatEnemy(e);
+              if (e.kind === "boss") toastMessage("Castelo dominado pelos hábitos");
+              if (e.kind === "finalBoss") toastMessage("Chefão da caverna derrotado");
+            }
+          }
+        }
+        petShots = petShots.filter((shot) => shot.life > 0);
+      }
+
+      function updateAttacks() {
+        for (const a of attacks) {
+          a.life--;
+          a.x += a.kind === "heavy" ? a.dir * 5.8 : a.dir * 2.4;
+          for (const e of allEnemies()) {
+            if (e.hit > 0) continue;
+            if (!hit(a, e)) continue;
+            e.hp -= a.damage;
+            e.hit = 10;
+            sparkle(e.x + e.w / 2, e.y + e.h / 2, a.kind === "heavy" ? "#f2b84b" : "#d94f45", 10);
+            floatingText.push({ text: `-${a.damage}`, x: e.x, y: e.y, vy: -0.55, life: 36, color: "#d94f45" });
+            if (canPogoWithAttack(a, e)) pogo(a, e.x + e.w / 2, e.y);
+            if (e.hp <= 0) {
+              e.alive = false;
+              state.defeated[e.id] = true;
+              defeatEnemy(e);
+              if (e.kind === "boss") toastMessage("Castelo dominado pelos hábitos");
+              if (e.kind === "finalBoss") toastMessage("Chefão da caverna derrotado");
+            }
+          }
+          if (a.kind === "slash" || a.kind === "downslash") {
+            for (const h of hazards()) {
+              if (h.kind !== "spikes" || !hit(a, h)) continue;
+              if (canPogoWithAttack(a, h)) pogo(a, a.x + a.w / 2, h.y);
+            }
+          }
+        }
+        attacks = attacks.filter((a) => a.life > 0);
+      }
+
+      function canPogoWithAttack(attack, target) {
+        if (attack.kind !== "slash" && attack.kind !== "downslash") return false;
+        if (player.grounded) return false;
+        if (attack.kind === "downslash") return true;
+        return player.y + player.h <= target.y + 34 && player.vy > -8;
+      }
+
+      function pogo(attack, x, y) {
+        if (attack.pogoed) return;
+        attack.pogoed = true;
+        player.vy = state.equipment?.pogo ? -15.2 : -12.2;
+        player.grounded = false;
+        player.doubleJumpReady = true;
+        player.pogoGrace = 16;
+        sparkle(x, y, "#f2b84b", 18);
+        floatingText.push({ text: "pogo", x, y: y - 8, vy: -0.45, life: 34, color: "#f2b84b" });
+        beep(680, 0.035, "square");
+      }
+
+      function defeatEnemy(enemy) {
+        addScore(50, enemy.x - player.x, enemy.y - player.y);
+        enemyKills++;
+        if (state.equipment?.vampire && enemyKills >= 5) {
+          enemyKills = 0;
+          player.lives = Math.min(maxLives(), player.lives + 1);
+          floatingText.push({ text: "+vida", x: player.x + player.w / 2, y: player.y - 12, vy: -0.35, life: 52, color: "#6bc47e" });
+          sparkle(player.x + player.w / 2, player.y + player.h / 2, "#6bc47e", 18);
+          saveState();
+          updateHud();
+        }
+      }
+
+      function updatePickups() {
+        for (const o of allOrbs()) {
+          if (state.equipment?.magnet) {
+            const dx = player.x + player.w / 2 - o.x;
+            const dy = player.y + player.h / 2 - o.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 190 && dist > 1) {
+              o.x += (dx / dist) * 3.2;
+              o.y += (dy / dist) * 3.2;
+            }
+          }
+          const pickup = { x: o.x - o.r, y: o.y - o.r, w: o.r * 2, h: o.r * 2 };
+          if (!hit(player, pickup)) continue;
+          o.collected = true;
+          state.orbs[o.id] = true;
+          addScore(o.points, o.x - player.x, o.y - player.y);
+          sparkle(o.x, o.y, "#8f7ff0", 28);
+          beep(720, 0.06, "triangle");
+        }
+      }
+
+      function updateCheckpoints() {
+        for (const c of allCheckpoints()) {
+          const zone = { x: c.x - 8, y: c.y - c.h, w: c.w + 16, h: c.h };
+          if (!hit(player, zone)) continue;
+          if (player.checkpoint.id === c.id) return;
+          player.checkpoint = { id: c.id, x: c.spawnX, y: c.spawnY };
+          player.lives = Math.min(maxLives(), player.lives + 2);
+          sparkle(c.x + c.w / 2, c.y - 30, "#58c7d7", 30);
+          floatingText.push({ text: "check", x: c.x + c.w / 2, y: c.y - 72, vy: -0.35, life: 54, color: "#58c7d7" });
+          toastMessage("Checkpoint ativado");
+          beep(820, 0.08, "triangle");
+          saveState();
+          updateHud();
+        }
+      }
+
+      function updateHazards() {
+        if (player.pogoGrace > 0) return;
+        for (const h of hazards()) {
+          if (hit(player, h)) takeDamage(h.kind === "pit" ? 2 : 1, true);
+        }
+      }
+
+      function takeDamage(amount, respawn, push = 0) {
+        if (player.inv > 0) return;
+        amount = incomingDamage(amount);
+        const previousLives = player.lives;
+        player.lives -= amount;
+        player.inv = 70;
+        player.vx = push * 8;
+        player.vy = -6;
+        state.score = Math.max(0, state.score - 10);
+        floatingText.push({ text: "-10", x: player.x + player.w / 2, y: player.y - 10, vy: -0.4, life: 42, color: "#d94f45" });
+        sparkle(player.x + player.w / 2, player.y + player.h / 2, "#d94f45", 16);
+        damageSound();
+        if (previousLives > 5 && player.lives <= 5) reviveEnemies();
+        if (player.lives <= 0) {
+          player.lives = maxLives();
+          respawn = true;
+          toastMessage("O guerreiro voltou ao altar");
+        }
+        if (respawn) {
+          player.x = player.checkpoint.x;
+          player.y = player.checkpoint.y;
+          player.vx = 0;
+          player.vy = 0;
+        }
+        saveState();
+        updateHud();
+      }
+
+      function reviveEnemies() {
+        state.defeated = {};
+        for (const room of world.rooms) {
+          for (const e of room.enemies) {
+            e.hp = e.maxHp;
+            e.alive = true;
+            e.hit = 0;
+            e.x = e.spawnX;
+            e.y = e.spawnY;
+            e.vx = Math.abs(e.speed);
+          }
+        }
+        sparkle(player.x + player.w / 2, player.y + player.h / 2, "#d94f45", 34);
+        floatingText.push({ text: "inimigos voltaram", x: player.x + player.w / 2, y: player.y - 18, vy: -0.28, life: 70, color: "#d94f45" });
+        toastMessage("Perigo voltou para a caverna");
+        saveState();
+      }
+
+      function updateCamera() {
+        const room = currentRoom();
+        cameraX += (room.x - cameraX) * 0.12;
+        cameraY += (room.y - cameraY) * 0.12;
+      }
+
+      function updateParticles() {
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity ?? 0.04;
+          p.life--;
+        }
+        particles = particles.filter((p) => p.life > 0);
+
+        for (const f of floatingText) {
+          f.y += f.vy;
+          f.life--;
+        }
+        floatingText = floatingText.filter((f) => f.life > 0);
+      }
+
+      function draw() {
+        const room = currentRoom();
+        ctx.clearRect(0, 0, W, H);
+        drawBackground(room);
+        ctx.save();
+        ctx.translate(-cameraX, -cameraY);
+
+        drawDecor(room);
+        for (const p of room.platforms) drawPlatform({ ...p, x: p.x + room.x, y: p.y + room.y });
+        for (const h of room.hazards) drawHazard({ ...h, x: h.x + room.x, y: h.y + room.y });
+        for (const g of room.gates) drawGate(g);
+        for (const c of room.checkpoints) drawCheckpoint(c);
+        for (const o of room.orbs) if (!o.collected) drawOrb(o);
+        for (const e of room.enemies) if (e.alive) drawEnemy(e);
+        drawPet();
+        for (const shot of petShots) drawPetShot(shot);
+        for (const a of attacks) drawAttack(a);
+        drawPlayer();
+        drawParticles();
+        drawFloatingText();
+
+        ctx.restore();
+        drawVignette();
+      }
+
+      function drawBackground(room) {
+        ctx.fillStyle = room.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        for (let i = 0; i < 18; i++) {
+          const x = (i * 83 - cameraX * 0.1) % (W + 120) - 60;
+          const y = 34 + ((i * 47) % 330);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 22 + (i % 4) * 9, y + 8);
+          ctx.lineTo(x + 46 + (i % 3) * 10, y + 2);
+          ctx.strokeStyle = "rgba(181, 132, 84, 0.2)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#0d0907";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let x = 0; x <= W + 80; x += 80) {
+          const depth = 26 + ((x / 80) % 4) * 9;
+          ctx.lineTo(x + 34, depth);
+          ctx.lineTo(x + 80, 0);
+        }
+        ctx.lineTo(W, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#2f241d";
+        for (let i = 0; i < 10; i++) {
+          const x = (i * 107 - cameraX * 0.22) % (W + 120) - 60;
+          const h = 34 + (i % 5) * 14;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + 12, h);
+          ctx.lineTo(x + 25, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#1a120e";
+          ctx.fillRect(x + 10, 10, 3, h - 12);
+          ctx.fillStyle = "#2f241d";
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        for (let i = 0; i < 28; i++) {
+          const x = (i * 137 - cameraX * 0.18) % (W + 120) - 60;
+          const y = 44 + ((i * 73) % 260);
+          ctx.fillRect(x, y, 2, 2);
+        }
+        ctx.fillStyle = "rgba(88, 199, 215, 0.22)";
+        for (let i = 0; i < 9; i++) {
+          const x = (i * 151 - cameraX * 0.28) % (W + 160) - 80;
+          const y = 96 + ((i * 61) % 270);
+          ctx.beginPath();
+          ctx.moveTo(x, y - 16);
+          ctx.lineTo(x + 10, y);
+          ctx.lineTo(x, y + 16);
+          ctx.lineTo(x - 10, y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = "rgba(0,0,0,0.26)";
+        ctx.fillRect(0, 458, W, 82);
+        ctx.fillStyle = "#100b08";
+        for (let x = -40; x < W + 80; x += 70) {
+          ctx.beginPath();
+          ctx.ellipse(x - (cameraX * 0.07) % 70, 478 + (x % 3) * 8, 38, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawDecor(room) {
+        for (const d of room.decor) {
+          const x = room.x + d.x;
+          const y = room.y + d.y;
+          if (d.type === "torch") {
+            ctx.fillStyle = "#53352b";
+            ctx.fillRect(x, y - 42, 8, 42);
+            ctx.fillStyle = "#f2b84b";
+            ctx.beginPath();
+            ctx.ellipse(x + 4, y - 48, 10, 15 + Math.sin(performance.now() / 90) * 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (d.type === "banner") {
+            ctx.fillStyle = "#272d36";
+            ctx.fillRect(x + 4, y - 82, 28, 82);
+            ctx.fillStyle = "#161a21";
+            ctx.fillRect(x + 9, y - 72, 18, 62);
+            ctx.fillStyle = "#58c7d7";
+            ctx.fillRect(x + 12, y - 70, 12, 4);
+          }
+          if (d.type === "window") {
+            ctx.fillStyle = "rgba(88, 199, 215, 0.22)";
+            ctx.beginPath();
+            ctx.moveTo(x + 20, y - 78);
+            ctx.lineTo(x + 42, y - 38);
+            ctx.lineTo(x + 20, y - 2);
+            ctx.lineTo(x - 2, y - 38);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#58c7d7";
+            ctx.fillRect(x + 17, y - 58, 6, 38);
+          }
+          if (d.type === "shrine") {
+            ctx.fillStyle = "#262c35";
+            ctx.fillRect(x, y - 52, 48, 52);
+            ctx.fillStyle = "#58c7d7";
+            ctx.beginPath();
+            ctx.moveTo(x + 24, y - 82);
+            ctx.lineTo(x + 38, y - 56);
+            ctx.lineTo(x + 24, y - 34);
+            ctx.lineTo(x + 10, y - 56);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#8f7ff0";
+            ctx.fillRect(x + 20, y - 66, 8, 22);
+          }
+        }
+      }
+
+      function drawPlatform(p) {
+        const isMoss = p.kind === "moss";
+        ctx.fillStyle = isMoss ? "#344032" : "#3a3028";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = isMoss ? "#73a96a" : "#786251";
+        ctx.fillRect(p.x, p.y, p.w, isMoss ? 7 : 5);
+        if (isMoss) {
+          ctx.fillStyle = "#142b29";
+          for (let x = p.x + 8; x < p.x + p.w; x += 18) {
+            ctx.fillRect(x, p.y + 7, 7, 3);
+          }
+          ctx.fillStyle = "#8adf98";
+          for (let x = p.x + 15; x < p.x + p.w; x += 34) {
+            ctx.fillRect(x, p.y - 3, 3, 5);
+          }
+          ctx.strokeStyle = "rgba(244,242,232,0.13)";
+          ctx.lineWidth = 1;
+          for (let x = p.x + 20; x < p.x + p.w; x += 46) {
+            ctx.beginPath();
+            ctx.moveTo(x, p.y + 11);
+            ctx.lineTo(x + 18, p.y + 15);
+            ctx.lineTo(x + 26, p.y + 11);
+            ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = "#211812";
+          ctx.lineWidth = 2;
+          for (let x = p.x + 32; x < p.x + p.w; x += 64) {
+            ctx.beginPath();
+            ctx.moveTo(x, p.y + 6);
+            ctx.lineTo(x, p.y + p.h - 4);
+            ctx.stroke();
+          }
+          for (let y = p.y + 18; y < p.y + p.h; y += 18) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, y);
+            ctx.lineTo(p.x + p.w, y);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          for (let x = p.x + 10; x < p.x + p.w; x += 58) {
+            ctx.fillRect(x, p.y + 10, 22, 3);
+          }
+        }
+      }
+
+      function drawHazard(h) {
+        if (h.kind === "pit") {
+          ctx.fillStyle = "#050609";
+          ctx.fillRect(h.x, h.y, h.w, h.h);
+          ctx.fillStyle = "rgba(88, 199, 215, 0.16)";
+          for (let x = h.x + 8; x < h.x + h.w; x += 24) {
+            ctx.fillRect(x, h.y + 8, 12, 2);
+          }
+          ctx.fillStyle = "rgba(0,0,0,0.4)";
+          ctx.fillRect(h.x, h.y, h.w, 7);
+          return;
+        }
+        ctx.fillStyle = "#5a1620";
+        ctx.fillRect(h.x, h.y + h.h - 8, h.w, 8);
+        ctx.fillStyle = "#ff6961";
+        for (let x = h.x; x < h.x + h.w; x += 16) {
+          ctx.beginPath();
+          ctx.moveTo(x, h.y + h.h - 6);
+          ctx.lineTo(x + 8, h.y);
+          ctx.lineTo(x + 16, h.y + h.h - 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#f4f2e8";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      function drawGate(g) {
+        if (gateOpen(g)) {
+          ctx.globalAlpha = 0.25;
+          ctx.fillStyle = "#6bc47e";
+          ctx.fillRect(g.x, g.y, g.w, g.h);
+          ctx.globalAlpha = 1;
+          return;
+        }
+        ctx.fillStyle = g.type === "points" ? "#4a2630" : "#253a52";
+        ctx.fillRect(g.x, g.y, g.w, g.h);
+        ctx.strokeStyle = g.type === "points" ? "#f2b84b" : "#58c7d7";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(g.x + 3, g.y + 3, g.w - 6, g.h - 6);
+        ctx.fillStyle = g.type === "points" ? "#f2b84b" : "#8f7ff0";
+        for (let y = g.y + 12; y < g.y + g.h - 12; y += 18) {
+          ctx.fillRect(g.x + 8, y, g.w - 16, 4);
+        }
+        ctx.fillStyle = "#f4f2e8";
+        ctx.beginPath();
+        ctx.arc(g.x + g.w / 2, g.y + g.h / 2 - 18, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#11151b";
+        ctx.font = "bold 18px ui-sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(g.cost), g.x + g.w / 2, g.y + g.h / 2 + 6);
+      }
+
+      function drawCheckpoint(c) {
+        const active = player.checkpoint.id === c.id;
+        const cy = c.y - 10;
+        const glow = active ? 0.32 + Math.sin(performance.now() / 180) * 0.08 : 0.12;
+        ctx.fillStyle = `rgba(88, 199, 215, ${glow})`;
+        ctx.beginPath();
+        ctx.ellipse(c.x + c.w / 2, cy - 24, 34, 44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#2c3440";
+        ctx.fillRect(c.x + 12, cy - c.h, 10, c.h);
+        ctx.fillStyle = active ? "#58c7d7" : "#69717d";
+        ctx.fillRect(c.x + 4, cy - c.h + 8, 36, 20);
+        ctx.fillStyle = "#f4f2e8";
+        ctx.fillRect(c.x + 17, cy - c.h + 13, 10, 10);
+        ctx.fillStyle = active ? "#f2b84b" : "#3f4650";
+        ctx.fillRect(c.x, cy - 8, c.w + 8, 8);
+        ctx.fillStyle = "#11151b";
+        ctx.fillRect(c.x + 5, cy - 5, c.w - 2, 3);
+      }
+
+      function drawOrb(o) {
+        const pulse = Math.sin(performance.now() / 180 + o.x) * 2;
+        ctx.fillStyle = "rgba(143, 127, 240, 0.28)";
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r + 10 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#8f7ff0";
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y - o.r - 2);
+        ctx.lineTo(o.x + o.r + 2, o.y);
+        ctx.lineTo(o.x, o.y + o.r + 2);
+        ctx.lineTo(o.x - o.r - 2, o.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f4f2e8";
+        ctx.fillRect(o.x - 3, o.y - 9, 6, 18);
+        ctx.fillRect(o.x - 9, o.y - 3, 18, 6);
+      }
+
+      function drawEnemy(e) {
+        ctx.save();
+        if (e.hit > 0) ctx.globalAlpha = 0.55;
+        if (e.kind === "crawler") {
+          ctx.fillStyle = "#295a3f";
+          ctx.fillRect(e.x, e.y + 8, e.w, e.h - 8);
+          ctx.fillStyle = "#6bc47e";
+          ctx.beginPath();
+          ctx.ellipse(e.x + e.w / 2, e.y + 12, e.w / 2, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0d1117";
+          ctx.fillRect(e.x + 8, e.y + 8, 4, 4);
+          ctx.fillRect(e.x + 19, e.y + 8, 4, 4);
+        } else if (e.kind === "bat") {
+          ctx.fillStyle = "#4c3f94";
+          ctx.beginPath();
+          ctx.moveTo(e.x - 8, e.y + 12);
+          ctx.lineTo(e.x + 15, e.y);
+          ctx.lineTo(e.x + 38, e.y + 12);
+          ctx.lineTo(e.x + 27, e.y + 22);
+          ctx.lineTo(e.x + 15, e.y + 14);
+          ctx.lineTo(e.x + 3, e.y + 22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#f4f2e8";
+          ctx.fillRect(e.x + 10, e.y + 10, 4, 3);
+          ctx.fillRect(e.x + 18, e.y + 10, 4, 3);
+        } else {
+          const isFinal = e.kind === "finalBoss";
+          ctx.fillStyle = isFinal ? "#3a1a25" : e.kind === "boss" ? "#7d252d" : "#9a6b43";
+          ctx.fillRect(e.x, e.y, e.w, e.h);
+          ctx.fillStyle = isFinal ? "#8f3452" : e.kind === "boss" ? "#d94f45" : "#c18a58";
+          ctx.fillRect(e.x + 5, e.y + 8, e.w - 10, e.h - 12);
+          ctx.fillStyle = "#20242b";
+          ctx.fillRect(e.x + 5, e.y - 12, e.w - 10, 14);
+          ctx.fillStyle = "#f2b84b";
+          ctx.fillRect(e.x + e.w * 0.54, e.y + 12, 6, e.h - 4);
+          ctx.fillStyle = "#e7edf2";
+          ctx.fillRect(e.x - 5, e.y + 18, 13, 20);
+          if (isFinal) {
+            ctx.fillStyle = "#58c7d7";
+            ctx.beginPath();
+            ctx.moveTo(e.x + 12, e.y - 12);
+            ctx.lineTo(e.x + 24, e.y - 34);
+            ctx.lineTo(e.x + 36, e.y - 12);
+            ctx.lineTo(e.x + 50, e.y - 36);
+            ctx.lineTo(e.x + 63, e.y - 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#f4f2e8";
+            ctx.fillRect(e.x + 18, e.y + 24, 8, 8);
+            ctx.fillRect(e.x + 48, e.y + 24, 8, 8);
+            ctx.fillStyle = "#11151b";
+            ctx.fillRect(e.x + 21, e.y + 27, 3, 3);
+            ctx.fillRect(e.x + 51, e.y + 27, 3, 3);
+            ctx.fillStyle = "#58c7d7";
+            ctx.fillRect(e.x + e.w - 8, e.y + 22, 16, 38);
+          } else if (e.kind === "boss") {
+            ctx.fillStyle = "#f2b84b";
+            ctx.beginPath();
+            ctx.moveTo(e.x + 9, e.y - 12);
+            ctx.lineTo(e.x + 16, e.y - 24);
+            ctx.lineTo(e.x + 24, e.y - 12);
+            ctx.lineTo(e.x + 32, e.y - 24);
+            ctx.lineTo(e.x + 39, e.y - 12);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.fillStyle = "#050609";
+        ctx.fillRect(e.x, e.y - 8, e.w, 4);
+        ctx.fillStyle = "#d94f45";
+        ctx.fillRect(e.x, e.y - 8, e.w * Math.max(0, e.hp / e.maxHp), 4);
+        ctx.restore();
+      }
+
+      function drawAttack(a) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, a.life / 6);
+        if (a.kind === "slash") {
+          const edge = a.dir > 0 ? a.x + a.w - 12 : a.x + 12;
+          ctx.fillStyle = "rgba(217, 79, 69, 0.28)";
+          ctx.beginPath();
+          ctx.ellipse(a.x + a.w / 2, a.y + a.h / 2, a.w / 2, a.h / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#e7edf2";
+          ctx.fillRect(a.dir > 0 ? a.x + 12 : a.x + 24, a.y + 18, 56, 6);
+          ctx.fillStyle = "#f2b84b";
+          ctx.beginPath();
+          ctx.moveTo(edge, a.y + 10);
+          ctx.lineTo(edge + a.dir * 18, a.y + 21);
+          ctx.lineTo(edge, a.y + 34);
+          ctx.closePath();
+          ctx.fill();
+        } else if (a.kind === "downslash") {
+          ctx.fillStyle = "rgba(242, 184, 75, 0.22)";
+          ctx.fillRect(a.x, a.y, a.w, a.h);
+          ctx.fillStyle = "#e7edf2";
+          ctx.fillRect(a.x + a.w / 2 - 3, a.y + 2, 6, a.h - 10);
+          ctx.fillStyle = "#f2b84b";
+          ctx.beginPath();
+          ctx.moveTo(a.x + a.w / 2 - 9, a.y + a.h - 10);
+          ctx.lineTo(a.x + a.w / 2, a.y + a.h + 6);
+          ctx.lineTo(a.x + a.w / 2 + 9, a.y + a.h - 10);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(242, 184, 75, 0.54)";
+          ctx.beginPath();
+          ctx.ellipse(a.x + a.w / 2, a.y + a.h / 2, a.w / 2, a.h / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawPetShot(shot) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, shot.life / 12);
+        ctx.fillStyle = state.equipment?.flame2 ? "rgba(88, 199, 215, 0.28)" : "rgba(255, 159, 67, 0.25)";
+        ctx.beginPath();
+        ctx.arc(shot.x + 5, shot.y + 5, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = state.equipment?.flame2 ? "#58c7d7" : "#ff9f43";
+        ctx.beginPath();
+        ctx.arc(shot.x + 5, shot.y + 5, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f4f2e8";
+        ctx.fillRect(shot.x + 4, shot.y + 2, 3, 3);
+        ctx.restore();
+      }
+
+      function drawPet() {
+        const flap = Math.sin(pet.bob * 3) * 3;
+        ctx.save();
+        ctx.translate(pet.x, pet.y);
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        ctx.beginPath();
+        ctx.ellipse(12, 31, 18, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ff9f43";
+        ctx.beginPath();
+        ctx.moveTo(3, 13);
+        ctx.lineTo(-9, 4 + flap);
+        ctx.lineTo(-3, 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(20, 13);
+        ctx.lineTo(33, 5 - flap);
+        ctx.lineTo(27, 21);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#d95f35";
+        ctx.fillRect(1, 12, 25, 16);
+        ctx.fillStyle = "#ffb85c";
+        ctx.fillRect(6, 9, 16, 14);
+        ctx.fillStyle = "#f2d27a";
+        ctx.beginPath();
+        ctx.moveTo(7, 9);
+        ctx.lineTo(11, 1);
+        ctx.lineTo(15, 9);
+        ctx.moveTo(16, 9);
+        ctx.lineTo(21, 2);
+        ctx.lineTo(22, 10);
+        ctx.fill();
+        ctx.fillStyle = "#f4f2e8";
+        ctx.fillRect(14, 13, 6, 6);
+        ctx.fillStyle = "#11151b";
+        ctx.fillRect(17, 15, 2, 2);
+        ctx.fillStyle = "#7d252d";
+        ctx.fillRect(23, 16, 8, 4);
+        ctx.fillStyle = "#f4f2e8";
+        ctx.fillRect(29, 15, 3, 2);
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        const x = player.x;
+        const y = player.y;
+        const blink = player.inv > 0 && Math.floor(player.inv / 5) % 2 === 0;
+        if (blink) return;
+
+        ctx.save();
+        ctx.translate(x + player.w / 2, y);
+        ctx.scale(player.facing, 1);
+        ctx.translate(-player.w / 2, 0);
+
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.fillRect(3, 42, 22, 5);
+
+        ctx.fillStyle = "#8d2632";
+        ctx.fillRect(1, 17, 7, 24);
+        ctx.fillStyle = "#b93645";
+        ctx.fillRect(2, 17, 4, 17);
+
+        ctx.fillStyle = state.equipment?.armor ? "#6a717b" : "#394552";
+        ctx.fillRect(5, 16, 16, 24);
+        ctx.fillStyle = state.equipment?.armor ? "#a3aab2" : "#6f7c89";
+        ctx.fillRect(8, 17, 11, 10);
+        ctx.fillStyle = "#cfd5db";
+        ctx.fillRect(9, 28, 9, 4);
+        ctx.fillRect(7, 34, 5, 5);
+        ctx.fillRect(16, 34, 5, 5);
+
+        ctx.fillStyle = "#d8a35a";
+        ctx.fillRect(7, 5, 12, 11);
+        ctx.fillStyle = state.equipment?.crown ? "#f2d27a" : "#f2b84b";
+        ctx.fillRect(5, 2, 16, 6);
+        ctx.fillRect(8, 0, 10, 4);
+        if (state.equipment?.crown) {
+          ctx.fillRect(4, -3, 4, 5);
+          ctx.fillRect(12, -5, 4, 7);
+          ctx.fillRect(20, -3, 4, 5);
+        }
+        ctx.fillStyle = "#58c7d7";
+        ctx.fillRect(19, 4, 4, 8);
+        ctx.fillStyle = "#11151b";
+        ctx.fillRect(15, 9, 3, 3);
+        ctx.fillStyle = "#f4f2e8";
+        ctx.fillRect(6, 11, 8, 3);
+
+        ctx.fillStyle = "#2b313a";
+        ctx.fillRect(6, 40, 6, 5);
+        ctx.fillRect(17, 40, 6, 5);
+        ctx.fillStyle = "#f2b84b";
+        ctx.fillRect(4, 44, 9, 3);
+        ctx.fillRect(16, 44, 9, 3);
+
+        ctx.fillStyle = "#cfd5db";
+        if (player.attack > 0 && player.attackPose === "downslash") {
+          ctx.fillRect(11, 37, 6, 30);
+          ctx.fillStyle = "#f2b84b";
+          ctx.beginPath();
+          ctx.moveTo(6, 64);
+          ctx.lineTo(14, 78);
+          ctx.lineTo(22, 64);
+          ctx.closePath();
+          ctx.fill();
+        } else if (player.attack > 0) {
+          ctx.fillStyle = state.equipment?.sword ? "#f2d27a" : "#e7edf2";
+          ctx.fillRect(20, 15, 42, 5);
+          ctx.fillStyle = "#f2b84b";
+          ctx.fillRect(59, 11, 7, 13);
+          ctx.fillStyle = "#3f4650";
+          ctx.fillRect(18, 13, 5, 10);
+        } else if (player.heavy > 0) {
+          ctx.fillStyle = state.equipment?.sword ? "#f2d27a" : "#e7edf2";
+          ctx.fillRect(17, 4, 7, 43);
+          ctx.fillStyle = "#f2b84b";
+          ctx.fillRect(14, 4, 13, 7);
+        } else {
+          ctx.fillStyle = state.equipment?.sword ? "#f2d27a" : "#e7edf2";
+          ctx.fillRect(20, 21, 5, 26);
+          ctx.fillStyle = "#f2b84b";
+          ctx.fillRect(18, 22, 9, 5);
+        }
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const p of particles) {
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawFloatingText() {
+        ctx.font = "bold 18px ui-sans-serif";
+        ctx.textAlign = "center";
+        for (const f of floatingText) {
+          ctx.globalAlpha = clamp(f.life / 20, 0, 1);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawVignette() {
+        const grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.72);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, "rgba(0,0,0,0.38)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function sparkle(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1 + Math.random() * 3;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 2 + Math.random() * 3,
+            color,
+            life: 24 + Math.random() * 18,
+            maxLife: 42,
+            gravity: 0.05,
+          });
+        }
+      }
+
+      function jumpDust() {
+        for (let i = 0; i < 8; i++) {
+          particles.push({
+            x: player.x + player.w / 2,
+            y: player.y + player.h,
+            vx: -2 + Math.random() * 4,
+            vy: -1 - Math.random() * 2,
+            size: 3,
+            color: "#7a807d",
+            life: 18,
+            maxLife: 18,
+            gravity: 0.08,
+          });
+        }
+      }
+
+      function slashParticles() {
+        const x = player.x + player.w / 2 + player.facing * 28;
+        const y = player.y + 22;
+        for (let i = 0; i < 7; i++) {
+          particles.push({
+            x,
+            y,
+            vx: player.facing * (2 + Math.random() * 2),
+            vy: -1.5 + Math.random() * 3,
+            size: 2,
+            color: "#d94f45",
+            life: 14,
+            maxLife: 14,
+            gravity: 0,
+          });
+        }
+      }
+
+      function hit(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function beep(freq, duration, type) {
+        if (!state.sound) return;
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        osc.type = type;
+        gain.gain.value = 0.045;
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function startAudioLayers() {
+        if (!state.sound) return;
+        ensureAudio();
+        startAmbience();
+        startMusic();
+      }
+
+      function stopAudioLayers() {
+        if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+        if (ambienceTimer) {
+          clearInterval(ambienceTimer);
+          ambienceTimer = null;
+        }
+        if (ambienceNodes) {
+          ambienceNodes.low.stop();
+          ambienceNodes.lowGain.disconnect();
+          ambienceNodes = null;
+        }
+      }
+
+      function startAmbience() {
+        if (ambienceNodes || !audioCtx) return;
+        const low = audioCtx.createOscillator();
+        const lowGain = audioCtx.createGain();
+        low.type = "sine";
+        low.frequency.value = 42;
+        lowGain.gain.value = 0.018;
+        low.connect(lowGain);
+        lowGain.connect(audioCtx.destination);
+        low.start();
+        ambienceNodes = { low, lowGain };
+        ambienceTimer = setInterval(() => {
+          if (!state.sound || !audioCtx) return;
+          caveDrip();
+        }, 2600);
+      }
+
+      function startMusic() {
+        if (musicTimer || !audioCtx) return;
+        musicStep = 0;
+        musicTimer = setInterval(playMusicStep, 520);
+        playMusicStep();
+      }
+
+      function playMusicStep() {
+        if (!state.sound || !audioCtx) return;
+        const notes = [146.83, 174.61, 196.0, 220.0, 196.0, 174.61, 130.81, 146.83];
+        const bass = [73.42, 73.42, 87.31, 87.31, 65.41, 65.41, 73.42, 73.42];
+        const index = musicStep % notes.length;
+        tonal(notes[index], 0.18, "triangle", 0.026, 0);
+        if (index % 2 === 0) tonal(bass[index], 0.36, "sine", 0.018, 0.02);
+        musicStep++;
+      }
+
+      function tonal(freq, duration, type, volume, delay) {
+        if (!audioCtx) return;
+        const start = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        osc.type = type;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+
+      function caveDrip() {
+        const freq = 520 + Math.random() * 420;
+        tonal(freq, 0.09, "sine", 0.025, 0);
+        tonal(freq * 0.5, 0.16, "triangle", 0.012, 0.04);
+      }
+
+      function damageSound() {
+        if (!state.sound) return;
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(58, now + 0.18);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+        tonal(72, 0.12, "square", 0.04, 0.03);
+      }
+
+      function frame(now) {
+        const delta = Math.min(32, now - lastTime);
+        lastTime = now;
+        const steps = Math.max(1, Math.round(delta / 16.67));
+        for (let i = 0; i < steps; i++) {
+          handleInput();
+          physics();
+          updateEnemies();
+          updatePet();
+          updatePetShots();
+          updateAttacks();
+          updatePickups();
+          updateCheckpoints();
+          updateHazards();
+          updateCamera();
+          updateParticles();
+          if (messageTimer > 0) {
+            messageTimer--;
+            if (messageTimer <= 0) toast.classList.remove("show");
+          }
+        }
+        updateHud();
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("keydown", (event) => {
+        if (state.sound) startAudioLayers();
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "z", "Z", "x", "X", "c", "C", "a", "d", "w", "s"].includes(event.key)) {
+          event.preventDefault();
+        }
+        if (!keys.has(event.key)) {
+          if (event.key === "ArrowUp" || event.key === "z" || event.key === "Z" || event.key === "w") input.jumpPressed = true;
+          if (event.key === "x" || event.key === "X") input.attackPressed = true;
+          if (event.key === "c" || event.key === "C") input.heavyPressed = true;
+        }
+        keys.add(event.key);
+      });
+
+      window.addEventListener("keyup", (event) => {
+        keys.delete(event.key);
+      });
+
+      document.querySelectorAll("[data-hold]").forEach((button) => {
+        const keyMap = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown" };
+        const key = keyMap[button.dataset.hold];
+        const down = (event) => {
+          event.preventDefault();
+          if (!keys.has(key) && key === "ArrowUp") input.jumpPressed = true;
+          keys.add(key);
+          canvas.focus();
+        };
+        const up = (event) => {
+          event.preventDefault();
+          keys.delete(key);
+        };
+        button.addEventListener("pointerdown", down);
+        button.addEventListener("pointerup", up);
+        button.addEventListener("pointercancel", up);
+        button.addEventListener("pointerleave", up);
+      });
+
+      document.querySelectorAll("[data-tap]").forEach((button) => {
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          canvas.focus();
+          if (button.dataset.tap === "jump") input.jumpPressed = true;
+          if (button.dataset.tap === "attack") input.attackPressed = true;
+          if (button.dataset.tap === "heavy") input.heavyPressed = true;
+        });
+      });
+
+      soundBtn.addEventListener("click", () => {
+        state.sound = !state.sound;
+        soundBtn.textContent = state.sound ? "♪" : "×";
+        if (state.sound) {
+          startAudioLayers();
+          toastMessage("Som ligado");
+        } else {
+          stopAudioLayers();
+          toastMessage("Som desligado");
+        }
+        saveState();
+      });
+      homeBtn.addEventListener("click", goFirstRoom);
+      resetBtn.addEventListener("click", resetGame);
+      newDayBtn.addEventListener("click", newDay);
+      focusBtn.addEventListener("click", focusMode);
+      addHabitBtn.addEventListener("click", addCustomHabit);
+      habitNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") addCustomHabit();
+      });
+
+      state.sound = state.sound ?? false;
+      soundBtn.textContent = state.sound ? "♪" : "×";
+      renderHabits();
+      updateHud();
+      canvas.focus();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
