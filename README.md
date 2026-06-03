@@ -13,3 +13,7 @@ Um metroidvania em HTML Canvas com hábitos que viram pontos, loja de equipament
 ## Publicação
 
 O jogo roda como site estático pelo `index.html`, pronto para GitHub Pages.
+
+## Autor
+
+Hugo Vaz
